@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        :root {
+            --primary-pink: #f76a8c;
+            --light-pink: #ffeff3;
+            --dark-text: #333;
+            --light-text: #666;
+            --bg-color: #f9fafb;
+            --white: #ffffff;
+            --border-color: #fce1e8;
+            --glow-color: rgba(247, 106, 140, 0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #ffd1e3, #fff3f7);
+            color: var(--dark-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--bg-color);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 20px;
+        }
+        @media (max-width: 600px) {
+            body { align-items: flex-start; }
+            .container { border-radius: 0; min-height: 100vh; }
+        }
+
+        /* --- Login Page --- */
+        #login-page {
+            max-width: 400px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary-pink);
+            margin-bottom: 25px;
+        }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--primary-pink); }
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--light-pink);
+            font-size: 1rem;
+        }
+        input:focus { outline: none; border-color: var(--primary-pink); box-shadow: 0 0 8px var(--glow-color); }
+        .btn {
+            background: var(--primary-pink); border: none; color: white;
+            padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer;
+            width: 100%; font-size: 1rem; text-transform: uppercase;
+            box-shadow: 0 5px 15px var(--glow-color); transition: all 0.3s ease;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        #login-error { color: #d32f2f; text-align: center; margin-top: 15px; display: none; }
+
+        /* --- Dashboard --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .btn-secondary { background: #eee; color: var(--dark-text); box-shadow: none; }
+        .btn-small { padding: 8px 15px; width: auto; font-size: 0.9rem; }
+        
+        .bot-list { max-height: 65vh; overflow-y: auto; padding-right: 10px; }
+        .bot-card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+        .bot-card img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin-right: 15px; }
+        .bot-info { flex-grow: 1; }
+        .bot-info h3 { margin-bottom: 5px; }
+        .bot-info p { color: var(--light-text); font-size: 0.9rem; }
+        .bot-actions button { margin-left: 10px; }
+        .btn-icon { background: none; border: none; cursor: pointer; padding: 5px; }
+        .btn-icon svg { width: 22px; height: 22px; }
+        .edit-icon { fill: #2196F3; }
+        .delete-icon { fill: #f44336; }
+
+        /* --- Form Modal --- */
+        #form-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none;
+            align-items: center; justify-content: center; z-index: 100;
+        }
+        .modal-content {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            width: 95%;
+            max-width: 500px;
+        }
+        .modal-content textarea {
+            min-height: 80px;
+            resize: vertical;
+            font-family: 'Inter', sans-serif;
+        }
+        .modal-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- ===== Login Page ===== -->
+        <div id="login-page">
+            <h1>Admin Login</h1>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" value="admin@test.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" value="123456" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+                <p id="login-error"></p>
+            </form>
+        </div>
+
+        <!-- ===== Dashboard Page ===== -->
+        <div id="dashboard-page" class="hidden">
+            <div class="header">
+                <h1>Manage Chatbots</h1>
+                <div>
+                    <button id="add-bot-btn" class="btn btn-small">Add New Bot</button>
+                    <button id="logout-btn" class="btn btn-secondary btn-small">Logout</button>
+                </div>
+            </div>
+            <div id="bot-list" class="bot-list">
+                <!-- Bot cards will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Add/Edit Modal ===== -->
+    <div id="form-modal">
+        <div class="modal-content">
+            <h2 id="modal-title" style="color: var(--primary-pink); margin-bottom: 20px;">Add New Bot</h2>
+            <form id="bot-form">
+                <input type="hidden" id="bot-id">
+                <div class="form-group">
+                    <label for="bot-name">Bot Name</label>
+                    <input type="text" id="bot-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="bot-image">Image URL (DP)</label>
+                    <input type="url" id="bot-image" required>
+                </div>
+                <div class="form-group">
+                    <label for="bot-bio">Short Bio</label>
+                    <textarea id="bot-bio" class="input" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="bot-instruction">Custom Instruction</label>
+                    <textarea id="bot-instruction" class="input" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancel-btn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCI0BhlsNWPEPvWpVJUiIIZoj6eDoEG5m4",
+            authDomain: "ai-girlfriend-chatbot-f647f.firebaseapp.com",
+            databaseURL: "https://ai-girlfriend-chatbot-f647f-default-rtdb.firebaseio.com",
+            projectId: "ai-girlfriend-chatbot-f647f",
+            storageBucket: "ai-girlfriend-chatbot-f647f.firebasestorage.app",
+            messagingSenderId: "548780708949",
+            appId: "1:548780708949:web:9977e9564b6a2444aff0dc"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+
+        // --- DOM Elements ---
+        const loginPage = document.getElementById('login-page');
+        const dashboardPage = document.getElementById('dashboard-page');
+        const loginForm = document.getElementById('login-form');
+        const loginError = document.getElementById('login-error');
+        const logoutBtn = document.getElementById('logout-btn');
+        const botList = document.getElementById('bot-list');
+        const formModal = document.getElementById('form-modal');
+        const botForm = document.getElementById('bot-form');
+        const modalTitle = document.getElementById('modal-title');
+        const addBotBtn = document.getElementById('add-bot-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+
+        // --- Auth State Change ---
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                loginPage.classList.add('hidden');
+                dashboardPage.classList.remove('hidden');
+                fetchBots();
+            } else {
+                loginPage.classList.remove('hidden');
+                dashboardPage.classList.add('hidden');
+            }
+        });
+
+        // --- Login ---
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            auth.signInWithEmailAndPassword(email, password)
+                .catch(error => {
+                    loginError.textContent = error.message;
+                    loginError.style.display = 'block';
+                });
+        });
+
+        // --- Logout ---
+        logoutBtn.addEventListener('click', () => auth.signOut());
+        
+        // --- Show/Hide Modal ---
+        const showModal = (isEdit = false, botData = {}, botId = '') => {
+            botForm.reset();
+            if (isEdit) {
+                modalTitle.textContent = 'Edit Bot';
+                document.getElementById('bot-id').value = botId;
+                document.getElementById('bot-name').value = botData.name;
+                document.getElementById('bot-image').value = botData.imageUrl;
+                document.getElementById('bot-bio').value = botData.bio;
+                document.getElementById('bot-instruction').value = botData.customInstruction;
+            } else {
+                modalTitle.textContent = 'Add New Bot';
+                document.getElementById('bot-id').value = '';
+            }
+            formModal.style.display = 'flex';
+        };
+        const hideModal = () => formModal.style.display = 'none';
+        addBotBtn.addEventListener('click', () => showModal());
+        cancelBtn.addEventListener('click', hideModal);
+
+        // --- CRUD Operations ---
+        const fetchBots = () => {
+            const botsRef = database.ref('chatbots');
+            botsRef.on('value', (snapshot) => {
+                botList.innerHTML = '';
+                const bots = snapshot.val();
+                if (bots) {
+                    for (const id in bots) {
+                        const bot = bots[id];
+                        const card = document.createElement('div');
+                        card.className = 'bot-card';
+                        card.innerHTML = `
+                            <img src="${bot.imageUrl || 'https://via.placeholder.com/60'}" alt="${bot.name}">
+                            <div class="bot-info">
+                                <h3>${bot.name}</h3>
+                                <p>${bot.bio}</p>
+                            </div>
+                            <div class="bot-actions">
+                                <button class="btn-icon edit-btn" data-id="${id}"><svg class="edit-icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+                                <button class="btn-icon delete-btn" data-id="${id}"><svg class="delete-icon" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
+                            </div>
+                        `;
+                        botList.appendChild(card);
+                    }
+                }
+                
+                // Attach event listeners after cards are created
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.dataset.id;
+                        showModal(true, bots[id], id);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if(confirm('Are you sure you want to delete this bot?')) {
+                            database.ref('chatbots/' + btn.dataset.id).remove();
+                        }
+                    });
+                });
+            });
+        };
+
+        botForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('bot-id').value;
+            const botData = {
+                name: document.getElementById('bot-name').value,
+                imageUrl: document.getElementById('bot-image').value,
+                bio: document.getElementById('bot-bio').value,
+                customInstruction: document.getElementById('bot-instruction').value,
+            };
+
+            if (id) { // Editing existing bot
+                database.ref('chatbots/' + id).update(botData).then(hideModal);
+            } else { // Adding new bot
+                database.ref('chatbots').push(botData).then(hideModal);
+            }
+        });
+    </script>
+</body>
+</html>
